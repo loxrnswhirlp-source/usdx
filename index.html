@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USA Virtual Numbers - Acceso Privado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+
+        /* Estilos para el Bloqueo de Pantalla */
+        #login-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        #main-content {
+            display: none; /* Oculto por defecto */
+        }
+
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .step-number {
+            @apply flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-sm mb-2;
+        }
+
+        /* Modal de confirmación de correo */
+        #email-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-active {
+            display: flex !important;
+        }
+
+        /* Alerta de éxito */
+        #success-alert {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- PANTALLA DE LOGIN OBLIGATORIO -->
+    <div id="login-gate">
+        <div class="login-card text-center">
+            <div class="flex items-center justify-center gap-2 mb-4">
+                <div class="bg-blue-600 p-2 rounded-lg">
+                    <i class="fa-solid fa-phone-volume text-white"></i>
+                </div>
+                <span class="text-2xl font-bold text-gray-900">USANum<span class="text-blue-600">Rent</span></span>
+            </div>
+            
+            <h1 class="text-xl font-extrabold text-gray-900 mb-2">Acceso Restringido</h1>
+            <p class="text-gray-500 text-sm mb-8">Portal privado de Verificación USA</p>
+            
+            <form id="gate-form" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-2 tracking-widest">Usuario</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                        <input type="text" id="user-field" placeholder="Tu usuario" 
+                               class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase mb-2 tracking-widest">Código de Acceso</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                        <input type="password" id="code-field" placeholder="Tu código" 
+                               class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                </div>
+                <button type="submit" 
+                        class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-200 mt-4">
+                    Validar Acceso
+                </button>
+            </form>
+            <p id="error-msg" class="mt-4 text-red-500 text-xs font-bold hidden">
+                <i class="fa-solid fa-triangle-exclamation mr-1"></i> Credenciales incorrectas
+            </p>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL (Protegido) -->
+    <div id="main-content">
+        <!-- Navegación -->
+        <nav class="bg-white border-b border-gray-100 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16 items-center">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-blue-600 p-2 rounded-lg">
+                            <i class="fa-solid fa-phone-volume text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold text-gray-900">USANum<span class="text-blue-600">Rent</span></span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-xs font-bold text-gray-400 px-3 py-1 bg-gray-100 rounded-full uppercase tracking-tighter">Acceso: WTFJH</span>
+                        <button onclick="logout()" class="text-xs font-bold text-red-500 hover:text-red-700 transition">Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mensaje de éxito tras pago -->
+        <div id="success-alert" class="max-w-7xl mx-auto px-4 mt-6">
+            <div class="bg-blue-50 border-l-4 border-blue-600 p-5 rounded-xl shadow-md flex items-start justify-between">
+                <div class="flex items-start">
+                    <div class="bg-blue-600 p-2 rounded-full mr-4 text-white mt-1">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <p class="text-blue-900 font-bold text-lg">¡Servicio en Proceso!</p>
+                        <p class="text-blue-800 text-sm mt-1">
+                            El pago ha sido enlazado al correo: <span id="display-email" class="font-bold underline"></span>. 
+                        </p>
+                        <div class="mt-3 bg-white/50 p-3 rounded-lg border border-blue-200">
+                            <p class="text-blue-900 font-semibold text-xs flex items-center gap-2">
+                                <i class="fa-solid fa-shield-check text-blue-600"></i>
+                                ESTAMOS VERIFICANDO EL PAGO ANTES DE PROCEDER A TU BANDEJA.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="this.parentElement.parentElement.style.display='none'" class="text-blue-400 hover:text-blue-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Hero Section -->
+        <section class="hero-gradient py-16 md:py-20 text-white">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-6">Panel Privado de Renta</h2>
+                <p class="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
+                    Selecciona tu estado y el servicio deseado. Ingresa tu correo de PayPal para activar la suscripción.
+                </p>
+            </div>
+        </section>
+
+        <main class="max-w-7xl mx-auto px-4 py-12">
+            <!-- Paso 1 -->
+            <section class="mb-16">
+                <div class="mb-8">
+                    <div class="step-number">1</div>
+                    <h3 class="text-2xl font-bold text-gray-900">Selecciona el Estado</h3>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-xl border-2 border-blue-500 bg-blue-50 shadow-sm text-center cursor-pointer">
+                        <div class="text-3xl mb-2">🗽</div>
+                        <p class="font-bold text-gray-800">New York</p>
+                        <p class="text-[10px] text-green-600 font-bold mt-1 inline-flex items-center"><span class="status-dot"></span>Disponible</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center cursor-pointer hover:border-blue-300 transition">
+                        <div class="text-3xl mb-2">🌴</div>
+                        <p class="font-bold text-gray-800">Florida</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center cursor-pointer hover:border-blue-300 transition">
+                        <div class="text-3xl mb-2">🎥</div>
+                        <p class="font-bold text-gray-800">California</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center cursor-pointer hover:border-blue-300 transition">
+                        <div class="text-3xl mb-2">🤠</div>
+                        <p class="font-bold text-gray-800">Texas</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Paso 2 -->
+            <section id="servicios">
+                <div class="mb-8">
+                    <div class="step-number">2</div>
+                    <h3 class="text-2xl font-bold text-gray-900">Selecciona el Servicio</h3>
+                    <p class="text-gray-500 text-sm">Proporciona tu correo de PayPal para vincular tu renta antes de pagar.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+                                <tr>
+                                    <th class="p-5 font-bold">Servicio / Pack</th>
+                                    <th class="p-5 font-bold">Costo</th>
+                                    <th class="p-5 font-bold text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <!-- WHATSAPP -->
+                                <tr class="hover:bg-blue-50/50 transition">
+                                    <td class="p-5 flex items-center gap-4">
+                                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+                                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <span class="font-bold text-gray-800 block">WhatsApp / Business</span>
+                                            <span class="text-[10px] text-gray-400">Verificación SMS/Voz</span>
+                                        </div>
+                                    </td>
+                                    <td class="p-5"><span class="text-blue-600 font-bold">$14.00 USD</span></td>
+                                    <td class="p-5 text-right">
+                                        <button onclick="openPayment('https://www.paypal.com/paypalme/loxrnsLoxr/14USD')" 
+                                                class="bg-[#0070ba] text-white px-6 py-2 rounded-lg text-xs font-bold shadow-md hover:scale-105 transition">
+                                            <i class="fa-brands fa-paypal mr-2"></i>Rentar WhatsApp
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- TELEGRAM -->
+                                <tr class="hover:bg-blue-50/50 transition">
+                                    <td class="p-5 flex items-center gap-4">
+                                        <div class="w-10 h-10 bg-sky-100 rounded-full flex items-center justify-center text-sky-600">
+                                            <i class="fa-brands fa-telegram text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <span class="font-bold text-gray-800 block">Telegram</span>
+                                            <span class="text-[10px] text-gray-400">Código Instantáneo</span>
+                                        </div>
+                                    </td>
+                                    <td class="p-5"><span class="text-blue-600 font-bold">$11.00 USD</span></td>
+                                    <td class="p-5 text-right">
+                                        <button onclick="openPayment('https://www.paypal.com/paypalme/loxrnsLoxr/11USD')" 
+                                                class="bg-[#0070ba] text-white px-6 py-2 rounded-lg text-xs font-bold shadow-md hover:scale-105 transition">
+                                            <i class="fa-brands fa-paypal mr-2"></i>Rentar Telegram
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- USA x100 -->
+                                <tr class="hover:bg-blue-50/50 transition border-l-4 border-blue-500">
+                                    <td class="p-5 flex items-center gap-4">
+                                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
+                                            <i class="fa-solid fa-layer-group text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <span class="font-bold text-gray-800 block">Números USA x100</span>
+                                            <span class="text-[10px] text-gray-400">Pack Mayorista / API</span>
+                                        </div>
+                                    </td>
+                                    <td class="p-5"><span class="text-blue-600 font-bold">$20.00 USD</span></td>
+                                    <td class="p-5 text-right">
+                                        <button onclick="openPayment('https://www.paypal.com/paypalme/loxrnsLoxr/20USD')" 
+                                                class="bg-[#0070ba] text-white px-6 py-2 rounded-lg text-xs font-bold shadow-md hover:scale-105 transition">
+                                            <i class="fa-brands fa-paypal mr-2"></i>Comprar Pack x100
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bg-white border-t border-gray-100 py-8 text-center text-gray-400 text-xs">
+            © 2024 USANumRent. Sistema Privado Seguro.
+        </footer>
+    </div>
+
+    <!-- MODAL DE CORREO PAYPAL -->
+    <div id="email-modal">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-8 shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-brands fa-paypal text-blue-600 text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Confirmar Correo</h3>
+                <p class="text-sm text-gray-500">Ingresa tu correo de PayPal para proceder al pago seguro.</p>
+            </div>
+            <form id="email-form" class="space-y-4">
+                <input type="email" id="paypal-email" required placeholder="ejemplo@correo.com" 
+                       class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition text-center font-semibold">
+                <button type="submit" class="w-full bg-[#0070ba] text-white py-4 rounded-xl font-bold shadow-lg hover:bg-[#005ea6] transition">
+                    Continuar al Pago
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const VALID_USER = "WTFJH";
+        const VALID_CODE = "0989392";
+        let currentRedirectUrl = "";
+
+        // Login Logic
+        const formGate = document.getElementById('gate-form');
+        const gate = document.getElementById('login-gate');
+        const main = document.getElementById('main-content');
+        const error = document.getElementById('error-msg');
+
+        formGate.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.getElementById('user-field').value === VALID_USER && 
+                document.getElementById('code-field').value === VALID_CODE) {
+                gate.style.display = 'none';
+                main.style.display = 'block';
+                sessionStorage.setItem('is_auth', 'true');
+            } else {
+                error.classList.remove('hidden');
+                document.getElementById('code-field').value = '';
+            }
+        });
+
+        // Payment and Message Logic
+        const emailModal = document.getElementById('email-modal');
+        const emailForm = document.getElementById('email-form');
+        const successAlert = document.getElementById('success-alert');
+        const displayEmailSpan = document.getElementById('display-email');
+
+        function openPayment(url) {
+            currentRedirectUrl = url;
+            emailModal.classList.add('modal-active');
+            document.getElementById('paypal-email').focus();
+        }
+
+        function closeModal() {
+            emailModal.classList.remove('modal-active');
+            document.getElementById('paypal-email').value = '';
+        }
+
+        emailForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('paypal-email').value;
+            if(email) {
+                // Abre PayPal
+                window.open(currentRedirectUrl, '_blank');
+                
+                // Muestra la alerta azul de verificación
+                displayEmailSpan.innerText = email;
+                successAlert.style.display = 'block';
+                
+                closeModal();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        function logout() {
+            sessionStorage.removeItem('is_auth');
+            location.reload();
+        }
+
+        window.onload = () => {
+            if (sessionStorage.getItem('is_auth') === 'true') {
+                gate.style.display = 'none';
+                main.style.display = 'block';
+            }
+        };
+    </script>
+</body>
+</html>
